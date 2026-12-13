@@ -29,7 +29,9 @@ build_rsync() {
     # (NOT --disable-xattr, which is silently ignored).  Without these,
     # host_os=solaris* triggers HAVE_SOLARIS_XATTRS and lib/sysxattrs.c
     # references O_XATTR (Solaris 10+ only).
+    # Solaris 7 has no libidn2. Keep the 3.4.1 hostname feature set.
     std_cross_build rsync "${WORK}/rsync-${VERSION}" "$dest" \
+        --disable-idn \
         --disable-xxhash \
         --disable-zstd \
         --disable-lz4 \
