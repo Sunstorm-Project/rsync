@@ -16,7 +16,7 @@
  	int ret;
  
 +	if (sst_vfs_ready() != 0) {
-+		perror("rsync requires SSTvfs ABI 2 and matching libsolcompat");
++		perror("rsync requires SSTvfs ABI 3 and matching libsolcompat");
 +		return RERR_UNSUPPORTED;
 +	}
 +

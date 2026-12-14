@@ -5,7 +5,7 @@ The SVR4 package installed with pkgadd on Solaris 7 SPARC in QEMU and passed pkg
 ## 3.5.2 release qualification
 
 The Solaris 7 SDK lacks native atomic no-follow opens. This build opts in
-to the separate SSTvfs ABI 2 provider via libsolcompat 1.0.4. The provider
+to the separate SSTvfs ABI 3 provider via libsolcompat 1.0.4. The provider
 uses kernel-held UFS objects for existing-file reads, writes and hard
 links. Solaris 7 sun4m Generic_106541-08 on an emulated SS4 is the tested
 target. A missing or mismatched provider must stop startup before a transfer.
