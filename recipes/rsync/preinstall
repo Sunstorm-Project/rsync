@@ -1,0 +1,10 @@
+#!/sbin/sh
+set -e
+# Existing pre-SSTvfs libsolcompat has the same SONAME.
+test "${PKG_INSTALL_ROOT:-/}" = / || exit 1
+if /usr/ccs/bin/nm -D /opt/sst/lib/libsolcompat.so.1 | /usr/bin/grep 'sst_vfs_openat64$' >/dev/null; then
+    /opt/sst/sbin/sstvfs-check || exit 1
+else
+    echo 'rsync requires the SSTvfs interface in libsolcompat 1.0.4 or later.' >&2
+    exit 1
+fi

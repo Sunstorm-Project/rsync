@@ -1,0 +1,25 @@
+--- a/rsync.h
++++ b/rsync.h
+@@ -411,6 +411,8 @@
+ #include <sys/fcntl.h>
+ #endif
+ #endif
++
++#include <sst_vfs.h>
+ 
+ /* O_CLOEXEC is absent on some still-supported targets.  Defining it to zero
+  * preserves the open flags there; the test macro exercises that fallback on
+--- a/main.c
++++ b/main.c
+@@ -1842,6 +1842,11 @@
+ {
+ 	int ret;
+ 
++	if (sst_vfs_ready() != 0) {
++		perror("rsync requires SSTvfs ABI 2 and matching libsolcompat");
++		return RERR_UNSUPPORTED;
++	}
++
+ 	raw_argc = argc;
+ 	raw_argv = argv;
+ 

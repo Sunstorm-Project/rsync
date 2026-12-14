@@ -5,6 +5,12 @@
 /* Old Sunstorm fcntl.h overlays advertised a flag missing in the vendor
  * sys/fcntl.h ABI. Reject that environment even when it compiles rsync. */
 #include <sys/fcntl.h>
+#ifdef SST_REQUIRE_VFS
+#include <sst_vfs.h>
+#if SST_VFS_API != 2
+#error "SSTvfs ABI mismatch"
+#endif
+#endif
 #ifndef O_NOFOLLOW
 #define RSYNC_SUN_MISSING_KERNEL_NOFOLLOW 1
 #endif
@@ -86,6 +92,9 @@ static int check_open(int dir, const char *name, int flags, int is_link)
 int main(void)
 {
     int d, fd, ok, i;
+#ifdef SST_REQUIRE_VFS
+    if (sst_vfs_ready() != 0) { perror("SSTvfs"); return 77; }
+#endif
     struct stat st, alias, second;
     /* Keep all fixtures, including truncation tests, inside a new directory. */
     if (mkdir("nofollow-check", 0700) || chdir("nofollow-check"))

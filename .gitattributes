@@ -1,1 +1,4 @@
 * text=auto eol=lf
+
+# Unified diff context includes a mandatory single-character prefix.
+recipes/rsync/sstvfs.patch whitespace=-blank-at-eol,-space-before-tab,-blank-at-eof

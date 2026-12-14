@@ -1,3 +1,5 @@
 P SSTlsolc  POSIX compatibility library
 P SSTzlib   zlib compression library
 P SSTossl   OpenSSL cryptographic library
+P SSTvfs    Solaris 7 checked UFS file operations
+P SSTliconv  Character set conversion

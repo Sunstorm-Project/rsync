@@ -4,7 +4,12 @@ The SVR4 package installed with pkgadd on Solaris 7 SPARC in QEMU and passed pkg
 
 ## 3.5.2 release qualification
 
-The Solaris 7 SDK lacks atomic no-follow opens. This affects ordinary sender reads as well as confined directory traversal and receiver writes. The development recipe rejects unsupported headers before staging. The existing libsolcompat directory-relative functions cannot guarantee an atomic final-component check. No 3.5.2 Solaris package is qualified.
+The Solaris 7 SDK lacks native atomic no-follow opens. This build opts in
+to the separate SSTvfs ABI 2 provider via libsolcompat 1.0.4. The provider
+uses kernel-held UFS objects for existing-file reads, writes and hard
+links. Solaris 7 sun4m Generic_106541-08 on an emulated SS4 is the tested
+target. A missing or mismatched provider must stop startup before a transfer.
+Network filesystems and other kernel revisions are unqualified.
 
 With a suitable target implementation, run the compiled rsync-check-nofollow in a new private directory on the target. It requires successful regular-file and directory opens, rejection of final symlinks by open and openat, and an unchanged regular file after a refused truncation. A passing probe requires further review of the atomicity guarantee and the upstream confinement tests. An absent implementation, a header-only flag, or an unconditional rejection of all opens is insufficient.
 
