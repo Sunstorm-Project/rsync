@@ -8,7 +8,14 @@ build_rsync() {
     local dest="${STAGING}/rsync"
     rm -rf "$dest" "${WORK}/rsync-${VERSION}"
 
-    ensure_deps rsync
+    ensure_deps rsync || return 1
+
+    # The old-system fallback in secure_relative_open is a plain open.
+    # Reject insufficient target headers before attempting any packaging.
+    # The resulting probe must also pass on the target before promotion.
+    "${CC}" -D_FILE_OFFSET_BITS=64 ${COMMON_CPPFLAGS} ${COMMON_CFLAGS} ${COMMON_LDFLAGS} \
+        "${PACKAGES_DIR}/rsync/check-nofollow.c" ${COMMON_LIBS} \
+        -o "${WORK}/rsync-check-nofollow" || return 1
 
     download "${URL}" "${SOURCES}/rsync-${VERSION}.tar.gz"
     verify_sha256 "${SOURCES}/rsync-${VERSION}.tar.gz" "${SHA256}"
@@ -37,7 +44,7 @@ build_rsync() {
         --disable-lz4 \
         --disable-xattr-support \
         --disable-acl-support \
-        --with-included-popt
+        --with-included-popt || return 1
 
     pkg_staging "${PKG_CODE}" "${VERSION}" "${dest}" "${PACKAGES_DIR}/rsync"
 }
