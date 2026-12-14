@@ -44,7 +44,7 @@ static int check_open(int dir, const char *name, int flags, int is_link)
 int main(void)
 {
     int d, fd, ok, i;
-    struct stat st;
+    struct stat st, alias, second;
     /* Keep all fixtures, including truncation tests, inside a new directory. */
     if (mkdir("nofollow-check", 0700) || chdir("nofollow-check"))
         return 2;
@@ -65,11 +65,26 @@ int main(void)
         ok &= check_open(base, "dirlink", O_RDONLY, 1);
     }
     ok &= stat("data", &st) == 0 && st.st_size == 1;
+    /* do_link_at uses flags 0 and requires the source symlink itself.
+     * A successful call alone is insufficient on Solaris 7. */
+    if (linkat(d, "alias", d, "second", 0) != 0) {
+        perror("linkat without following source");
+        ok = 0;
+    } else {
+        if (lstat("alias", &alias) || lstat("second", &second)
+            || !S_ISLNK(second.st_mode) || alias.st_dev != second.st_dev
+            || alias.st_ino != second.st_ino) {
+            fputs("FAIL: linkat did not preserve source symlink identity\n", stderr);
+            ok = 0;
+        }
+        if (unlink("second"))
+            return 2;
+    }
     close(d);
     if (unlink("alias") || unlink("dirlink") || unlink("data")
         || rmdir("dir") || chdir("..") || rmdir("nofollow-check"))
         return 2;
-    puts(ok ? "PASS: no-follow open and openat" : "FAIL: no-follow semantics unavailable");
+    puts(ok ? "PASS: no-follow open, openat and linkat" : "FAIL: no-follow semantics unavailable");
     return !ok;
 }
 #endif

@@ -18,8 +18,12 @@ printf '%s\n' 'first' >src/sub/data
 chmod 640 src/sub/data
 touch -t 202001020304.00 src/sub/data
 ln -s sub/data src/alias
-"$rsync" -rltp src/ dst/
+ln src/sub/data src/hard
+"$rsync" -rltpH src/ dst/
 cmp src/sub/data dst/sub/data
+test -f dst/hard
+test ! -L dst/hard
+test "$(ls -di dst/sub/data | awk '{print $1}')" = "$(ls -di dst/hard | awk '{print $1}')"
 test -L dst/alias
 cmp src/sub/data dst/alias
 test "$(LC_ALL=C ls -ld dst/sub/data | cut -c1-10)" = '-rw-r-----'
@@ -29,9 +33,12 @@ newer=$(find dst/sub/data -newer src/sub/data -print)
 test -z "$newer"
 printf '%s\n' 'updated data' >src/sub/data
 printf '%s\n' 'obsolete' >dst/removed
-"$rsync" -rltp --delete src/ dst/
+"$rsync" -rltpH --delete src/ dst/
 cmp src/sub/data dst/sub/data
+test -f dst/hard
+test ! -L dst/hard
+test "$(ls -di dst/sub/data | awk '{print $1}')" = "$(ls -di dst/hard | awk '{print $1}')"
 test ! -f dst/removed
 test -L dst/alias
 cd /
-echo "PASS: rsync local recursion, symlinks, permissions, timestamps, updates and deletion"
+echo "PASS: rsync local recursion, hard links, symlinks, permissions, timestamps, updates and deletion"
